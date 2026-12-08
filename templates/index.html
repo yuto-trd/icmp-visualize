@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ICMPダッシュボード</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script type="module" src="{{ url_for('static', filename='app.js') }}"></script>
+  </head>
+  <body>
+    <main>
+      <div class="controls">
+        <fieldset class="segmented">
+          <legend>表示する範囲</legend>
+          <label><input type="radio" name="seconds" value="60"><span>1分</span></label>
+          <label><input type="radio" name="seconds" value="300" checked><span>5分</span></label>
+          <label><input type="radio" name="seconds" value="900"><span>15分</span></label>
+        </fieldset>
+        <button type="button" id="freeze" aria-pressed="false">表示を止める</button>
+        <p id="connection" class="alert" role="alert"></p>
+      </div>
+
+      <section aria-labelledby="received-heading">
+        <div class="section-head">
+          <h1 id="received-heading">受信したICMP</h1>
+          <p>縦軸は往復時間(ms、対数目盛)。続けて届いたpingへの応答は線でつないでいます。</p>
+          <label class="check">
+            <input type="checkbox" id="hide-pings" checked>定期pingの結果を隠す
+          </label>
+        </div>
+        <ul id="kinds"></ul>
+        <div id="received-chart" tabindex="0" role="group"
+             aria-label="受信したICMPの時刻と往復時間。左右の矢印キーでパケットを選べます。">
+          <svg aria-hidden="true"></svg>
+          <p id="no-received" hidden></p>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="受信したICMPの一覧">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">時刻</th>
+                <th scope="col">送信元</th>
+                <th scope="col">種類</th>
+                <th scope="col">内容</th>
+                <th scope="col" class="number">往復(ms)</th>
+                <th scope="col" class="number">TTL</th>
+                <th scope="col" class="number">バイト</th>
+              </tr>
+            </thead>
+            <tbody id="packets"></tbody>
+          </table>
+          <p id="no-packets" hidden>受信すると、ここに新しい順で並びます。</p>
+        </div>
+      </section>
+
+      <div class="lower">
+        <section aria-labelledby="ping-heading">
+          <div class="section-head">
+            <h2 id="ping-heading">定期ping</h2>
+            <p>1秒ごとに送り、往復時間(ms)を測ります。</p>
+            <form id="add-target">
+              <label for="host">宛先</label>
+              <input id="host" name="host" required maxlength="253" autocomplete="off"
+                     autocapitalize="off" spellcheck="false" placeholder="example.com"
+                     aria-describedby="message">
+              <select name="version" aria-label="IPのバージョン">
+                <option value="">自動</option>
+                <option value="4">IPv4</option>
+                <option value="6">IPv6</option>
+              </select>
+              <button type="submit">追加する</button>
+            </form>
+          </div>
+          <p id="message" class="alert" role="alert"></p>
+          <div id="strips" tabindex="0" role="group"
+               aria-label="宛先ごとの往復時間。左右の矢印キーで時刻を選べます。"></div>
+          <p id="no-targets" hidden>計測する宛先がありません。ホスト名かIPアドレスを追加してください。</p>
+          <svg id="time-axis" aria-hidden="true"></svg>
+          <p class="legend">
+            <span><i class="key-line"></i>往復時間</span>
+            <span><i class="key-loss"></i>ロス(2秒以内に応答なし)</span>
+          </p>
+        </section>
+
+        <section aria-labelledby="trace-heading">
+          <div class="section-head">
+            <h2 id="trace-heading">経路</h2>
+            <p id="trace-summary">宛先の「経路を調べる」を押すと、途中の機器が順に表示されます。</p>
+          </div>
+          <ol id="hops"></ol>
+          <p id="trace-note" hidden>
+            棒は各機器までの往復時間です。途中の機器は応答を後回しにすることがあり、奥の機器より長くなる場合があります。
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <div id="tooltip" hidden></div>
+  </body>
+</html>
